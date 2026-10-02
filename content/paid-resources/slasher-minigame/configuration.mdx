@@ -132,6 +132,7 @@ Nothing else in the resource talks to another resource directly. Rewrite these f
 | `resetClothing()` | When a game ends | Reloads the player's skin through illenium-appearance |
 | `revivePlayer()` | On spawn into a round and when the game ends | Fires `qbx_medical:client:playerRevived` |
 | `setWeaponWheel(state)` | Game start and end | Toggles ox_inventory's weapon wheel, so the slasher can use their weapon. Skipped if ox_inventory is not running |
+| `setInventoryBusy(state)` | Game start, every round and game end | Blocks the inventory with `true` and restores it with `false`, through the `invBusy` and `invHotkeys` statebags ox_inventory reads |
 | `setBlackoutOnClient()` | Round start | Midnight, lights off, and claims the sky from the weather resource |
 | `resyncLightsAndTimeState()` | Game end | Restores the lights and clock and hands the sky back |
 
@@ -142,6 +143,9 @@ revivePlayer = function()
     TriggerEvent('esx_ambulancejob:revive')
 end,
 ```
+
+If you do not run ox_inventory, rewrite `setInventoryBusy` with your inventory's own lock.
+Otherwise players can open their inventory, use items and draw their own weapons mid-game.
 
 The weather functions already work with **xt-weather**, **Renewed-Weathersync** and
 **randol_weather**. They claim the sky by setting the player's `syncWeather` statebag to `false`
