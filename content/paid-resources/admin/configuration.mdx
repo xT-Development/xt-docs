@@ -25,7 +25,7 @@ and edit every file.
 | File | What it holds |
 | --- | --- |
 | `permissions.lua` | Ranks, who may open which tab and run which action, static rank grants → [Permissions](/paid-resources/admin/permissions) |
-| `actions.lua` | The action registry - add, remove or re-gate menu actions → [Custom Actions](/paid-resources/admin/custom-actions) |
+| `actions.lua` | The action registry - add, remove or re-gate menu actions → [Custom actions](/paid-resources/admin/custom-actions) |
 | `server.lua` | Commands, the dashboard, logging, protected resources, framework hooks |
 | `client.lua` | Keybinds, spectate options, trolling behaviour, noclip effects |
 | `shared.lua` | Panel title and accent, report types and statuses |
@@ -245,7 +245,7 @@ at all.
 
 ### Keybinds
 
-All blank on purpose - see [Installation & Usage](/paid-resources/admin/installation-and-usage#keybinds).
+All blank on purpose - see [Installation and usage](/paid-resources/admin/installation-and-usage#keybinds).
 
 ```lua title="configs/client.lua"
 keybinds = {
@@ -376,7 +376,7 @@ get = function(target)
 end,
 
 set = function(target, key, value)
-    TriggerClientEvent('esx_status:set', target, key, value * 10000)  -- esx_status stores 0–1,000,000
+    TriggerClientEvent('esx_status:set', target, key, value * 10000)  -- esx_status stores 0 to 1,000,000
     return true
 end,
 ```
@@ -398,8 +398,8 @@ allowedVehicleSpawnClasses = { [0] = true, [1] = true, --[[ ... ]] [22] = true }
 -- Models that can never be spawned, whatever their class
 blacklistedSpawnModels = { [`HYDRA`] = true, [`OPPRESSOR2`] = true, --[[ ... ]] },
 
--- What "Set Plate" will accept. Enforced server-side: widening the pattern
--- widens what the server allows. It is a gate, not a hint for the input box.
+-- What "Set Plate" will accept. Widening the pattern widens what the action allows:
+-- it is a gate, not a hint for the input box.
 plate = {
     maxLength = 8,             -- GTA's own hard limit; raising it silently truncates
     pattern   = '^[%w ]+$',    -- Lua pattern: letters, digits and spaces

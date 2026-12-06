@@ -33,7 +33,7 @@ edit every file.
 | `server.lua` | Default routing bucket, lobby cap, heartbeat tuning, and who may use the builder |
 
 Maps and event peds are **not** in `configs/` - they are built in-game. See
-[Map Builder](/paid-resources/slasher-minigame/map-builder).
+[Map builder](/paid-resources/slasher-minigame/map-builder).
 
 ---
 
@@ -89,9 +89,8 @@ pedLimits = {
 ```
 
 <Callout type="warning">
-**`limits`, `mapLimits` and `pedLimits` are security boundaries, not just preferences.** The server
-rejects anything outside them, so a modified client cannot start a 999-round game, create a lobby
-with more slashers than players, or save a 50,000-point map. Raise them deliberately.
+**`limits`, `mapLimits` and `pedLimits` are hard caps, not preferences.** Nothing outside them can
+be created, so raise them deliberately.
 </Callout>
 
 ---
@@ -169,21 +168,17 @@ heartbeat = {
 },
 ```
 
-The heartbeat is measured on the server and pushed to the survivor. The slasher list is never sent
-to survivors, so a modified client cannot read it.
-
 ### Who may use the builder
 
 ```lua title="configs/server.lua"
 builderAce = 'admin',                       -- ACE that may open /slasherbuilder and edit maps and event peds
 ```
 
-Re-checked on the server on every builder action. `admin` is the ACE your admins already have on
+`admin` is the ACE your admins already have on
 most servers, so there is nothing to add to `server.cfg`.
 
 <Callout type="info">
-`configs/server.lua` is never sent to players, so it is the safe place for anything private. The
-other two files are downloaded by every client.
+Put anything private in `configs/server.lua`: the other two files are downloaded by every client.
 </Callout>
 
 ---
