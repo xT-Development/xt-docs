@@ -11,7 +11,6 @@ every other file.
     <File name="shared.lua" />
     <File name="client.lua" />
     <File name="server.lua" />
-    <File name="locations.lua" />
   </Folder>
   <Folder name="locales">
     <File name="en.json" />
@@ -26,16 +25,14 @@ every other file.
 
 | File | What it holds | Who sees it |
 | --- | --- | --- |
-| `shared.lua` | Karma tiers, collectibles, Santa, the starting trees and decorations, the props admins can place | Server and players |
+| `shared.lua` | Karma tiers, collectibles, Santa, the props admins can place | Server and players |
 | `client.lua` | The interaction system, and how long searching and picking up take | Players |
 | `server.lua` | Admin settings, the daily reset, tree gifts, rewards, advent prizes, the city goal and the snowball fight | Server only |
-| `locations.lua` | The starting pickup spots and snowball fight spots | Server only |
 
 <Callout type="info">
-The trees, decorations, pickup spots and snowball fight spots in these files are only read on the
-**first start**. They are copied into `data/locations.json`, and from then on you change them on
-the [admin page](/free-resources/christmas/admin-page). Delete `data/locations.json` to start over
-from the configs.
+Pickup spots, trees, decorations and snowball fight spots live in `data/locations.json`, which
+comes with a starting set. Change them on the [admin page](/free-resources/christmas/admin-page).
+When you update, keep your copy of that file, or your placements go back to the starting set.
 </Callout>
 
 A value xt-xmas cannot use falls back to its default or is skipped, and a warning in the server
@@ -117,20 +114,6 @@ santa = {
 ```lua title="configs/shared.lua"
 eventBlip = { sprite = 408, color = 1, scale = 0.9 },  -- 408 = flag; the zone uses the same colour
 ```
-
-### Starting trees and decorations
-
-```lua title="configs/shared.lua"
-trees = {                       -- searchable once per player per day
-    { coords = vec4(197.72, -930.78, 30.68, 189.92), model = 'prop_xmas_tree_int' },
-},
-
-decorations = {                 -- scenery only
-    { model = 'prop_xmas_ext', coords = vec4(188.60, -944.30, 29.70, 0.0) },
-},
-```
-
-Read on the first start only.
 
 ### Props admins can place
 
@@ -337,25 +320,6 @@ event = {
 ```lua title="configs/server.lua"
 world = { decor = true },   -- first-run value; admins toggle decorations on the admin page
 ```
-
----
-
-## locations.lua
-
-```lua title="configs/locations.lua"
-fights = {
-    { name = 'Legion Square', coords = vec3(195.17, -933.77, 30.69) },
-},
-
-spawns = {
-    vec3(190.48, -924.54, 29.99), -- Legion Square, Elgin Ave
-    vec3(216.63, -942.79, 29.99), -- Legion Square, Strawberry Ave
-    -- ... 100 spots across the city in all
-},
-```
-
-The starting snowball fight spots and the pool of hunt spawns. Each spawn was checked in game: it is
-outdoors, on ground people walk, off roads and out of water. Read on the first start only.
 
 ---
 

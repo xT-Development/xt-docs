@@ -57,8 +57,8 @@ not inventory items.
 </Steps>
 
 <Callout type="info">
-Keep the `data/` folder. The first start writes every pickup spot, tree, decoration and snowball
-fight spot to `data/locations.json`, and the server cannot create the folder itself.
+Keep the `data/` folder and its `locations.json`: it holds every pickup spot, tree, decoration and
+snowball fight spot.
 </Callout>
 
 ## Playing
@@ -97,10 +97,8 @@ from the holidays, and last season's rows stay in the database.
 
 ## Usage notes
 
-**Locations live in `data/locations.json` after the first start.** The `trees` and `decorations`
-lists in `configs/shared.lua` and the spots in `configs/locations.lua` only fill that file on the
-first start. From then on, change locations on the admin page. To start over from the configs, stop
-the server and delete `data/locations.json`.
+**Locations live in `data/locations.json`.** Change them on the admin page. When you update
+xt-xmas, keep your copy of that file.
 
 **A restart ends a running snowball fight.** The city goal stays reached, and an admin can start the
 fight again from the admin page.
@@ -129,13 +127,12 @@ new ones and copy your values across:
 | `naughtyOrNiceThreshold` | `karma.tiers` in `configs/shared.lua` (four tiers instead of two) |
 | `santa.coords` | `santa.locations` in `configs/shared.lua`, a list |
 | `santa.appearance`, `santa.chairModel` | `santa.look`, `santa.chair` |
-| `trees` | `trees` in `configs/shared.lua`, same shape |
+| `trees` | place them on the admin page's Locations tab |
 | `presents` | `treeGifts` in `configs/server.lua`, one table per tier |
 | `karmaMenuCommand` (`/xmas`) | `adminCommand` (`/xmasadmin`) in `configs/server.lua` |
 | `adminPermission` | `adminAce` in `configs/server.lua` |
 
-Copy your 1.x trees into `trees` **before** the first start, or place them on the admin page
-afterwards.
+Place your 1.x trees again on the admin page's Locations tab.
 
 ### Install the new dependencies
 
