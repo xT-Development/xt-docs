@@ -2,19 +2,54 @@
 title: "Installation and usage"
 ---
 
+## Installation
+
+Drop `xt-walkingstyles` into your resources and `ensure` it after ox_lib and your framework. There's no SQL to run.
+
+On Qbox there's nothing else to do. On another framework, change two values, each with examples beside it:
+
+* `configs/server.lua` `charId`: returns the loaded character's unique id.
+* `configs/client.lua` `playerLoadedEvent`: the client event your framework fires when a character loads.
+
+## Configuration
+
+| File | Holds |
+| --- | --- |
+| `configs/shared.lua` | `styles`: the walking styles in the menu, in order. `value` is the movement clipset; `default` gives the ped its own walk back |
+| `configs/client.lua` | `command`: the chat command that opens the menu. `playerLoadedEvent`: your framework's character-loaded event. `ignoredClipsets`: clipsets from other resources that a saved style never overrides. `isInjured`: returns true while your medical resource controls the walk (set up for randol_medical) |
+| `configs/server.lua` | `charId`: how to get a player's character id from your framework |
+
+Only styles listed in `configs/shared.lua` can be picked or set, so add a clipset there before setting it from another resource. Calls less than half a second apart are dropped.
+
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `/walks` | Open the walking styles menu |
 
-## Usage
+## Client exports
 
 ```lua title="client.lua"
--- Set walk style | style: clipset
+-- 'default' or the current clipset
+exports['xt-walkingstyles']:GetWalkStyle()
+
+-- the style's menu name
+exports['xt-walkingstyles']:GetWalkStyleName(style)
+
+-- set and save the style; it must be listed in configs/shared.lua
 exports['xt-walkingstyles']:SetWalkStyle(style)
 
--- Get walk style
-LocalPlayer.state.walkstyle
-exports['xt-walkingstyles']:GetWalkStyle()
+-- open the menu
+TriggerEvent('xt-walkstyles:client:openMenu')
 ```
+
+The current style is also on `LocalPlayer.state.walkstyle`.
+
+## Updating from 2.x
+
+Saved walking styles carry over. The config files changed:
+
+* `configs/client.lua` `Styles` moved to `configs/shared.lua` as `styles`.
+* `IgnoredClipsets` is now `ignoredClipsets` in `configs/client.lua`.
+* `PlayerLoad` is now `playerLoadedEvent` in `configs/client.lua`; `PlayerUnload` is gone.
+* `configs/server.lua` is unchanged: a custom `charId` keeps working.
