@@ -1,0 +1,153 @@
+---
+title: "Installation and usage"
+description: "Install xt-xmas, run the season, and upgrade from 1.x."
+---
+
+## Installation
+
+<Steps>
+
+### Download the release
+
+Download the zip from the [latest GitHub release](https://github.com/xT-Development/xt-xmas/releases/latest)
+and put `xt-xmas` in your resources folder. Keep the folder name: other resources call its exports
+as `exports['xt-xmas']`.
+
+<Callout type="warning">
+Use the release zip, not a clone of the repository. A clone has no built UI, so the Workshop and the
+admin page will not open.
+</Callout>
+
+### Let it build its tables
+
+The tables are created on the first start. There is nothing to run.
+
+If your database user cannot create tables, import `sql/install.sql` by hand instead. It is the same
+schema, and it is safe to run again.
+
+### Start it after its dependencies
+
+```bash title="server.cfg"
+ensure ox_lib
+ensure oxmysql
+ensure ox_inventory
+ensure ox_target
+
+ensure xt-xmas
+```
+
+OneSync must be on. See [Dependencies](/free-resources/christmas/dependencies).
+
+### Check the configs
+
+Your framework is detected automatically. Before players join, check the items the tree gifts and
+rewards give in `configs/server.lua`. The defaults use `water`, `burger`, `goldchain` and `goldbar`.
+Any item your ox_inventory does not have is skipped, with a warning in the server console. See
+[Configuration](/free-resources/christmas/configuration).
+
+### Add the Snowball Launcher image
+
+Copy `install/ox_inventory/web/images/WEAPON_SNOWLAUNCHER.png` into `ox_inventory/web/images/`.
+ox_inventory already has the Snowball Launcher item, the Workshop's top reward, but ships with no
+image for it.
+
+You don't need to add any items. Candy canes, gingerbread, ornaments and coal are Workshop balances,
+not inventory items.
+
+</Steps>
+
+<Callout type="info">
+Keep the `data/` folder. The first start writes every pickup spot, tree, decoration and snowball
+fight spot to `data/locations.json`, and the server cannot create the folder itself.
+</Callout>
+
+## Playing
+
+1. **Talk to Santa**, sitting by the tree in Legion Square and marked **Santa Claus** on the map,
+   to open Santa's Workshop.
+2. **Hunt for collectibles.** Today's pickups are props on the ground around the city, with no map
+   marker. Target one and choose **Pick up**.
+3. **Search the Christmas trees** with **Search for gifts**, once per tree per day.
+4. **Spend collectibles** on the Workshop's **Rewards** tab, and open today's door on the
+   **Advent** tab.
+5. **Watch the city goal** on the **Overview** tab. When it is reached, the Great Snowball Fight
+   starts and its zone appears on the map, marked **Snowball fight**.
+
+## Commands
+
+| Command | Who | What it does |
+| --- | --- | --- |
+| `/xmasadmin` | Admins | Opens the [admin page](/free-resources/christmas/admin-page) |
+
+Anyone with the `admin` ace can use it. Most servers already give that ace to their admin group. To
+use another ace or another command name, change `adminAce` or `adminCommand` in
+`configs/server.lua`.
+
+## Days and seasons
+
+**The day rolls over at 06:00 server time** (`dailyResetHour`). At that moment:
+
+* a new set of 20 pickups is drawn from the spawn pool, for every player,
+* every tree can be searched again,
+* and, from December 1 to 24, the next advent door opens.
+
+**Each Christmas is its own season.** Karma, collectibles, rewards bought, snowball hits and the city
+goal are kept per season, so next Christmas starts fresh on its own. The cutoff is July 1, well away
+from the holidays, and last season's rows stay in the database.
+
+## Usage notes
+
+**Locations live in `data/locations.json` after the first start.** The `trees` and `decorations`
+lists in `configs/shared.lua` and the spots in `configs/locations.lua` only fill that file on the
+first start. From then on, change locations on the admin page. To start over from the configs, stop
+the server and delete `data/locations.json`.
+
+**A restart ends a running snowball fight.** The city goal stays reached, and an admin can start the
+fight again from the admin page.
+
+**Snowball hits are saved every 30 seconds**, and whenever someone opens the Workshop.
+Stopping or restarting the resource saves them first. A crash can lose up to the last 30 seconds
+of hits.
+
+**Translations** live in `locales/`. Copy `en.json` to your language's code, translate it, and set
+the language with ox_lib's `ox:locale` convar.
+
+## Upgrading from 1.x
+
+Version 2 is a rewrite. Nothing from 1.x is carried over on its own.
+
+<Steps>
+
+### Replace the folder
+
+Delete the old `xt-xmas` and drop in the new one. **Your 1.x configs will not work.** Start from the
+new ones and copy your values across:
+
+| 1.x | 2.0 |
+| --- | --- |
+| `startingKarma` | `karma.start` in `configs/shared.lua` |
+| `naughtyOrNiceThreshold` | `karma.tiers` in `configs/shared.lua` (four tiers instead of two) |
+| `santa.coords` | `santa.locations` in `configs/shared.lua`, a list |
+| `santa.appearance`, `santa.chairModel` | `santa.look`, `santa.chair` |
+| `trees` | `trees` in `configs/shared.lua`, same shape |
+| `presents` | `treeGifts` in `configs/server.lua`, one table per tier |
+| `karmaMenuCommand` (`/xmas`) | `adminCommand` (`/xmasadmin`) in `configs/server.lua` |
+| `adminPermission` | `adminAce` in `configs/server.lua` |
+
+Copy your 1.x trees into `trees` **before** the first start, or place them on the admin page
+afterwards.
+
+### Install the new dependencies
+
+oxmysql and ox_inventory are now required. Renewed-Lib no longer is; remove it if nothing else uses
+it. See [Dependencies](/free-resources/christmas/dependencies).
+
+### Update what reads karma
+
+* **Karma starts fresh.** Old values are not carried over.
+* **The `holidayKarma` state bag is gone.** Read `xt-xmas:karma` instead.
+* **The exports have new names.** The 1.x names still work this season, and are deprecated.
+
+See [Exports](/free-resources/christmas/exports).
+
+</Steps>

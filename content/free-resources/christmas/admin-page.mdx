@@ -1,0 +1,86 @@
+---
+title: "Admin page"
+description: "Run the season in game: karma, the city goal, the snowball fight and every location."
+---
+
+`/xmasadmin` opens the admin page for anyone with the `admin` ace.
+
+The page has three tabs: **Players**, **Goal & event** and **Locations**.
+
+## Players
+
+Everyone online, with their karma, their tier and a bar showing where they sit between 0 and the
+maximum.
+
+To change a player's karma, type a value in their row and press **Set**. It is saved at once, and the
+player's tier changes with it. Setting karma here does not send the player a notice.
+
+## Goal & event
+
+### City goal
+
+* **Progress** and **Target**: change either and press **Save**. Raising the progress to the target
+  (or lowering the target to the progress) reaches the goal. It is announced to every player and
+  the snowball fight starts. Dropping back below the target marks it as not reached, so it can be
+  reached a second time.
+* **Held at**: which snowball fight spot the fight is held at. If none is picked, or the picked spot is
+  deleted, the oldest spot is used.
+* The tab also shows how much each pickup and each tree search adds to the goal.
+
+Changes made here last for this Christmas. Next Christmas the goal starts again from
+`configs/server.lua`.
+
+### Snowball fight
+
+* **Start now** starts a fight at the chosen spot, without touching the goal.
+* **Stop** ends the fight that is on.
+* While a fight runs, the tab shows where it is and how long is left.
+
+There must be at least one snowball fight spot. Add one on the Locations tab first.
+
+## Locations
+
+Four lists, nearest to you first:
+
+| List | What it is |
+| --- | --- |
+| **Hunt spawns** | The pool the daily pickups are drawn from. The list shows which ones are out today, and with what |
+| **Trees** | Searchable once per player per day |
+| **Decorations** | Scenery only, shown while decorations are on |
+| **Snowball fight spots** | Where the Great Snowball Fight can be held |
+
+Every row shows its distance from you, and has these actions:
+
+| Action | What it does |
+| --- | --- |
+| **Teleport to** | Takes you there |
+| **Move** | Closes the page so you can place it again, then brings the page back |
+| **Respawn** | On a hunt spawn, puts a pickup there for the rest of today. On a tree or decoration, rebuilds it for every player |
+| **Rename** | Snowball fight spots only. The name is what players see in the announcement and on the Overview tab |
+| **Delete** | Removes it, after a confirm |
+
+**Add** places a new one. For a tree or a decoration, pick the prop first. The page closes while you
+place it, then comes back.
+
+**Show decorations** switches every decoration on or off for the whole server.
+
+### Placing
+
+A preview follows where you aim. The keys are listed on the left of the screen:
+
+| Key | Action |
+| --- | --- |
+| `E` | Confirm |
+| `Backspace` | Cancel |
+| `Scroll` | Rotate |
+| `Ctrl` + `Scroll` | Raise or lower |
+| `Shift` | Hold for finer steps |
+| `G` | Snap to the ground, on or off |
+
+Everything you place, move or delete is saved to `data/locations.json` and reaches every player at
+once.
+
+### Which props can be placed
+
+The prop list comes from `treeModels` and `decorationModels` in `configs/shared.lua`. Give each prop a
+name under `prop` in `locales/en.json`. Props your game build does not have are left out of the list.

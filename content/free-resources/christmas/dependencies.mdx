@@ -1,10 +1,57 @@
 ---
 title: "Dependencies"
+description: "What xt-xmas needs to run."
 ---
 
-| Dependency | Required |
+## Required
+
+| Dependency | Notes |
 | --- | --- |
-| [ox_lib](https://github.com/overextended/ox_lib/releases) | Required |
-| [ox_inventory](https://github.com/overextended/ox_inventory/releases) | Required |
-| [ox_target](https://github.com/overextended/ox_target/releases) | Required |
-| [Renewed-Lib](https://github.com/Renewed-Scripts/Renewed-Lib) | Required |
+| [ox_lib](https://github.com/overextended/ox_lib/releases) | Callbacks, notifications, progress bars, locales |
+| [oxmysql](https://github.com/overextended/oxmysql/releases) | Stores karma, balances, rewards bought, advent doors and the city goal |
+| [ox_inventory](https://github.com/overextended/ox_inventory/releases) | Gives tree gifts, Workshop rewards and snowballs |
+| [ox_target](https://github.com/overextended/ox_target/releases) | How players talk to Santa, search trees and pick things up. [sleepless_interact](https://github.com/Sleepless-Development/sleepless_interact) works in its place |
+| **OneSync** | Must be on |
+
+Start them **before** `xt-xmas`:
+
+```bash title="server.cfg"
+ensure ox_lib
+ensure oxmysql
+ensure ox_inventory
+ensure ox_target
+
+ensure xt-xmas
+```
+
+<Callout type="info">
+**Renewed-Lib is no longer needed.** Version 1 required it. Version 2 does not use it, so you can
+remove it if nothing else on your server does.
+</Callout>
+
+## Framework support
+
+**Qbox, ESX, ox_core and ND_Core are detected automatically** by the bridge bundled in `bridge/`.
+There is nothing to configure.
+
+To force one, set the `xt_framework` convar to `qbx`, `esx`, `ox` or `nd`. On any other framework,
+fill in `bridge/custom/server.lua` and `bridge/custom/client.lua` and set it to `custom`:
+
+```bash title="server.cfg"
+setr xt_framework custom
+```
+
+## Game build
+
+Some of what xt-xmas uses only exists on newer game builds. The candy cane pickup model, the candy
+cane and snowball launcher weapons, and the snowman and present decorations are all among them. Set
+`sv_enforceGameBuild` to a recent build so players have them.
+
+On an older build:
+
+* Candy cane pickups do not appear, and the client console says why. Give `items.candy_cane` a
+  `model` your build has, in `configs/shared.lua`.
+* The snowmen and presents are left out of the admin page's prop list.
+
+If your ox_inventory does not list an item a reward gives, that reward is skipped, with a warning in
+the server console.

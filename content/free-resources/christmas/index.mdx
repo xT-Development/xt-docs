@@ -1,12 +1,36 @@
 ---
 title: "Christmas"
-description: "Simple Christmas Tree / Gift Resource"
+description: "A Christmas season for your server: daily hunts, Santa's Workshop, an advent calendar, a city goal and the Great Snowball Fight."
 ---
 
-**Download:** [https://github.com/xT-Development/xt-xmas](https://github.com/xT-Development/xt-xmas)
+<Frameworks items={["QBX","ESX","Ox","ND"]} />
+
+**Download:** [https://github.com/xT-Development/xt-xmas/releases/latest](https://github.com/xT-Development/xt-xmas/releases/latest)
+
+Every day, candy canes, gingerbread and ornaments are hidden around the city. Players collect them and
+trade them with Santa for weapons, cash and holiday karma. Karma decides whether a player is on the
+nice list or Krampus's, and that decides what they find under the Christmas trees. Naughty players
+get coal.
+
+The whole city works toward one goal. When it is reached, the Great Snowball Fight starts: a zone on
+the map where everyone inside is kept stocked with snowballs. Every snowball that hits another player
+counts toward a leaderboard in Santa's Workshop.
+
+Admins run the season from one page in game, `/xmasadmin`. They can set a player's karma, move the
+city goal, start a snowball fight, and place every pickup spot, tree and decoration. Changes reach
+every player at once, with no restart and no file editing.
 
 <Cards>
-  <Card title="Preview" href="https://streamable.com/uloy25" />
   <Card title="Features" href="/free-resources/christmas/features" />
   <Card title="Dependencies" href="/free-resources/christmas/dependencies" />
+  <Card title="Installation and usage" href="/free-resources/christmas/installation-and-usage" />
+  <Card title="Admin page" href="/free-resources/christmas/admin-page" />
+  <Card title="Configuration" href="/free-resources/christmas/configuration" />
+  <Card title="Exports" href="/free-resources/christmas/exports" />
 </Cards>
+
+## Coming from 1.x?
+
+Version 2 is a rewrite. Karma starts fresh and the configs are new. oxmysql and ox_inventory are now
+required, and Renewed-Lib no longer is. See
+[Upgrading from 1.x](/free-resources/christmas/installation-and-usage#upgrading-from-1x).

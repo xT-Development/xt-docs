@@ -1,0 +1,103 @@
+---
+title: "Exports"
+description: "Read and change a player's holiday karma from another resource."
+---
+
+Use these to tie karma to the rest of your server: a garbage run or a charity job can raise it, and a
+robbery can lower it.
+
+Every export works on the player's current character. All of them return `nil` when the player has
+no character loaded.
+
+## Server
+
+### GetKarma
+
+```lua
+--- @param source number
+--- @return integer? karma
+local karma = exports['xt-xmas']:GetKarma(source)
+```
+
+### AddKarma
+
+```lua
+--- @param source number
+--- @param amount integer a whole number from 1 to the karma maximum
+--- @param reason? string written to the debug log
+--- @return integer? karma the new value
+local karma = exports['xt-xmas']:AddKarma(source, amount, reason)
+```
+
+Karma stops at the maximum. The player gets a notice saying how much it went up.
+
+### RemoveKarma
+
+```lua
+--- @param source number
+--- @param amount integer a whole number from 1 to the karma maximum
+--- @param reason? string written to the debug log
+--- @return integer? karma the new value
+local karma = exports['xt-xmas']:RemoveKarma(source, amount, reason)
+```
+
+Karma stops at the minimum. The player gets a notice saying how much it went down.
+
+### SetKarma
+
+```lua
+--- @param source number
+--- @param value integer
+--- @return integer? karma the new value, kept between the minimum and the maximum
+local karma = exports['xt-xmas']:SetKarma(source, value)
+```
+
+The player gets no notice.
+
+### GetKarmaTier
+
+```lua
+--- @param source number
+--- @return 'krampus' | 'naughty' | 'nice' | 'favourite' | nil
+local tier = exports['xt-xmas']:GetKarmaTier(source)
+```
+
+## State bag
+
+Each player's karma is also kept in the replicated state bag `xt-xmas:karma`, so you can read it
+without an export:
+
+```lua
+-- server
+local karma = Player(source).state['xt-xmas:karma']
+
+-- client
+local karma = LocalPlayer.state['xt-xmas:karma']
+```
+
+Treat it as read-only, and change karma with the exports above.
+
+## Example
+
+Reward a garbage run and punish a store robbery:
+
+```lua
+-- in your garbage job, when a bag is delivered
+exports['xt-xmas']:AddKarma(source, 1, 'garbage')
+
+-- in your robbery, when it starts
+exports['xt-xmas']:RemoveKarma(source, 5, 'store robbery')
+```
+
+## 1.x names
+
+The 1.x exports still work this season, and are deprecated. Move to the new names:
+
+| 1.x | 2.0 |
+| --- | --- |
+| `getHolidayKarma` | `GetKarma` |
+| `increaseHolidayKarma` | `AddKarma` |
+| `decreaseHolidayKarma` | `RemoveKarma` |
+| `setHolidayKarma` | `SetKarma` |
+
+The `holidayKarma` state bag is gone. Read `xt-xmas:karma` instead.

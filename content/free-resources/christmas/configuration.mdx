@@ -1,0 +1,372 @@
+---
+title: "Configuration"
+description: "Every config file in xt-xmas, key by key."
+---
+
+Everything you can change lives in `configs/`. xt-xmas is open source, so you can also read and edit
+every other file.
+
+<Files>
+  <Folder name="configs" defaultOpen>
+    <File name="shared.lua" />
+    <File name="client.lua" />
+    <File name="server.lua" />
+    <File name="locations.lua" />
+  </Folder>
+  <Folder name="locales">
+    <File name="en.json" />
+  </Folder>
+  <Folder name="data">
+    <File name="locations.json" />
+  </Folder>
+  <Folder name="sql">
+    <File name="install.sql" />
+  </Folder>
+</Files>
+
+| File | What it holds | Who sees it |
+| --- | --- | --- |
+| `shared.lua` | Karma tiers, collectibles, Santa, the starting trees and decorations, the props admins can place | Server and players |
+| `client.lua` | The interaction system, and how long searching and picking up take | Players |
+| `server.lua` | Admin settings, the daily reset, tree gifts, rewards, advent prizes, the city goal and the snowball fight | Server only |
+| `locations.lua` | The starting pickup spots and snowball fight spots | Server only |
+
+<Callout type="info">
+The trees, decorations, pickup spots and snowball fight spots in these files are only read on the
+**first start**. They are copied into `data/locations.json`, and from then on you change them on
+the [admin page](/free-resources/christmas/admin-page). Delete `data/locations.json` to start over
+from the configs.
+</Callout>
+
+A value xt-xmas cannot use falls back to its default or is skipped, and a warning in the server
+console names the key.
+
+---
+
+## shared.lua
+
+### Karma
+
+```lua title="configs/shared.lua"
+karma = {
+    start = 50,                 -- every player starts each season here
+    min = 0,
+    max = 100,
+    tiers = {                   -- lowest karma value that reaches each tier
+        krampus = 0,
+        naughty = 20,
+        nice = 50,
+        favourite = 85,
+    },
+},
+```
+
+Change the numbers, but keep the four tier names. `treeGifts`, the rewards' `minTier` and the
+`tier` labels in `locales/en.json` all use them.
+
+### Collectibles
+
+```lua title="configs/shared.lua"
+-- weight = spawn frequency (none = never spawns). Swap model to use a custom one.
+items = {
+    candy_cane = { model = 'w_me_candy_xm3', weight = 60 },
+    gingerbread = { model = 'xt_xmas_gingerbread', weight = 30 },
+    ornament = { model = 'xt_xmas_ornament', weight = 10 },
+    coal = {},
+},
+```
+
+* `weight` is how often each one spawns compared with the others. With these values, 6 in 10
+  pickups are candy canes and 1 in 10 is an ornament.
+* `coal` has no weight, so it never spawns. Players only get it from trees.
+* The gingerbread and ornament props ship with xt-xmas. The candy cane needs a recent game build; see
+  [Dependencies](/free-resources/christmas/dependencies#game-build).
+
+### Santa
+
+```lua title="configs/shared.lua"
+santa = {
+    locations = {
+        vec4(200.62, -930.37, 30.68, 161.57),
+    },
+
+    blip = { sprite = 58, color = 2, scale = 0.6 },
+
+    look = {
+        model = 'mp_m_freemode_01',
+        components = {          -- https://docs.fivem.net/natives/?_0x262B14F48D29DE80
+            [1] = { drawable = 8, texture = 0 },     -- Mask
+            [3] = { drawable = 75, texture = 0 },    -- Torso / Hands
+            [4] = { drawable = 19, texture = 0 },    -- Legs
+            [6] = { drawable = 19, texture = 0 },    -- Shoes
+            [8] = { drawable = 19, texture = 0 },    -- Undershirt
+            [11] = { drawable = 19, texture = 0 },   -- Top
+        },
+        props = {},
+    },
+
+    chair = 'v_ilev_m_dinechair',
+},
+```
+
+* Each entry in `locations` is one Santa, sitting in a `chair`, with his own map blip.
+* `look` dresses the ped. The default outfit is for the male freemode model.
+
+### Snowball fight blip
+
+```lua title="configs/shared.lua"
+eventBlip = { sprite = 408, color = 1, scale = 0.9 },  -- 408 = flag; the zone uses the same colour
+```
+
+### Starting trees and decorations
+
+```lua title="configs/shared.lua"
+trees = {                       -- searchable once per player per day
+    { coords = vec4(197.72, -930.78, 30.68, 189.92), model = 'prop_xmas_tree_int' },
+},
+
+decorations = {                 -- scenery only
+    { model = 'prop_xmas_ext', coords = vec4(188.60, -944.30, 29.70, 0.0) },
+},
+```
+
+Read on the first start only.
+
+### Props admins can place
+
+```lua title="configs/shared.lua"
+treeModels = {
+    'prop_xmas_tree_int',
+    'prop_xmas_ext',
+    'prop_snow_tree_04_d',
+    'prop_snow_tree_03_e',
+},
+
+decorationModels = {
+    'prop_xmas_ext',
+    'prop_xmas_tree_int',
+    'prop_snow_tree_04_d',
+    'prop_snow_tree_03_e',
+    'xm3_prop_xm3_snowman_01a',
+    'xm3_prop_xm3_snowman_01b',
+    'xm3_prop_xm3_snowman_01c',
+    'xm3_prop_xm3_present_01a',
+},
+```
+
+The props an admin picks from when adding a tree or a decoration. Name each one under `prop` in
+`locales/en.json`. The `xm3_` props need game build 2802 or newer; older builds leave them out of
+the list.
+
+---
+
+## client.lua
+
+```lua title="configs/client.lua"
+interact = 'auto',                      -- 'auto', 'ox_target' or 'sleepless_interact'
+searchSeconds = { min = 5, max = 10 },  -- searching under a tree
+collectSeconds = 2,                     -- picking up a collectible
+```
+
+`'auto'` uses sleepless_interact when it is started, and ox_target otherwise. Name one to stop it
+guessing.
+
+---
+
+## server.lua
+
+Players never receive this file.
+
+### Admin and the day
+
+```lua title="configs/server.lua"
+adminAce = 'admin',         -- ace permission for the admin page
+adminCommand = 'xmasadmin', -- opens the admin page
+dailyResetHour = 6,         -- server time; pickups, trees and advent roll over here
+
+radius = {                  -- how close (metres) a player must be; keep above the target distance
+    workshop = 6.0,
+    collect = 4.0,
+    tree = 5.0,
+},
+
+spawnsPerDay = 20,
+```
+
+* `dailyResetHour` is a whole hour from 0 to 23, in the server's clock.
+* `radius` is how close a player must be to Santa, a pickup or a tree. Keep it a little
+  above your target system's reach, or players standing at the edge are refused.
+* `spawnsPerDay` is how many pickups are out each day, from 0 to 100. With fewer hunt spawns than
+  that, every spawn is used.
+
+### Tree gifts
+
+One table per karma tier.
+
+```lua title="configs/server.lua"
+treeGifts = {
+    krampus = { coal = 2, loot = {}, maxLoot = 0 },
+    naughty = {
+        coal = 1,
+        maxLoot = 1,
+        loot = {
+            { name = 'water', chance = 0.7, min = 1, max = 2 },
+            { name = 'burger', chance = 0.7, min = 1, max = 2 },
+        },
+    },
+    nice = {
+        coal = 0,
+        maxLoot = 2,
+        loot = {
+            { name = 'money', chance = 0.8, min = 100, max = 300 },
+            { name = 'WEAPON_SNOWBALL', chance = 0.6, min = 3, max = 6 },
+            { name = 'goldchain', chance = 0.1, min = 1, max = 1 },
+        },
+    },
+    favourite = {
+        coal = 0,
+        maxLoot = 2,
+        loot = {
+            { name = 'money', chance = 0.9, min = 300, max = 600 },
+            { name = 'WEAPON_SNOWBALL', chance = 0.7, min = 5, max = 10 },
+            { name = 'goldbar', chance = 0.1, min = 1, max = 1 },
+        },
+    },
+},
+```
+
+| Key | What it does |
+| --- | --- |
+| `coal` | Coal added to the player's balance on every search |
+| `maxLoot` | The most items one search can give. `0` gives no items |
+| `loot[].name` | An ox_inventory item. An item ox_inventory does not have is skipped |
+| `loot[].chance` | From above 0 up to 1. `0.1` drops on 1 search in 10 |
+| `loot[].min`, `loot[].max` | How many to give. Use `amount` instead for a fixed count |
+
+Each entry rolls its own chance, rarest first, until `maxLoot` items have dropped. The rarest entries
+roll first, so a rare drop is never crowded out. A player who could
+not carry the biggest gift their tier can give cannot search, and the tree stays searchable for them.
+
+### Rewards
+
+The Workshop's Rewards tab.
+
+```lua title="configs/server.lua"
+rewards = {
+    { id = 'snowballs', give = { kind = 'item', name = 'WEAPON_SNOWBALL', count = 10 }, cost = { candy_cane = 5 }, limit = 10 },
+    { id = 'candycane', give = { kind = 'item', name = 'WEAPON_CANDYCANE', count = 1 }, cost = { candy_cane = 25 }, limit = 1 },
+    { id = 'pocket_money', give = { kind = 'money', account = 'cash', count = 500 }, cost = { gingerbread = 6 }, limit = 5 },
+    { id = 'good_deed', give = { kind = 'karma', count = 5 }, cost = { candy_cane = 15 }, limit = 3 },
+    { id = 'santas_bonus', give = { kind = 'money', account = 'bank', count = 2500 }, cost = { candy_cane = 30, ornament = 5 }, limit = 1, minTier = 'nice' },
+    { id = 'launcher', give = { kind = 'item', name = 'WEAPON_SNOWLAUNCHER', count = 1 }, cost = { candy_cane = 40, ornament = 10 }, limit = 1, minTier = 'favourite' },
+    { id = 'repent', give = { kind = 'karma', count = 5 }, cost = { coal = 3 }, limit = 3 },
+},
+```
+
+| Key | What it does |
+| --- | --- |
+| `id` | A unique name, up to 32 characters. Its label is `reward.<id>` in `locales/en.json` |
+| `give` | What the player gets. See the gift kinds below |
+| `cost` | The collectibles it costs, from `items` in `shared.lua`. Several can be combined |
+| `limit` | How many times one character can redeem it each season |
+| `minTier` | Optional. The lowest karma tier that can redeem it |
+
+### Gift kinds
+
+Rewards and advent doors use the same `give` shape:
+
+| `kind` | Other keys | Gives |
+| --- | --- | --- |
+| `'item'` | `name`, `count` | An ox_inventory item |
+| `'balance'` | `name`, `count` | A collectible, such as `candy_cane` |
+| `'money'` | `account`, `count` | Cash or bank money. `account` is `'cash'` or `'bank'` |
+| `'karma'` | `count` | Karma, up to the maximum |
+
+### Advent calendar
+
+```lua title="configs/server.lua"
+advent = {
+    catchUp = true,         -- let players open doors they missed
+    doors = {
+        [1] = { kind = 'money', account = 'cash', count = 250 },
+        [2] = { kind = 'item', name = 'WEAPON_SNOWBALL', count = 5 },
+        [3] = { kind = 'balance', name = 'candy_cane', count = 5 },
+        [4] = { kind = 'karma', count = 2 },
+        -- ... doors 5 to 23 repeat the same four prizes
+        [24] = { kind = 'item', name = 'WEAPON_CANDYCANE', count = 1 },
+    },
+},
+
+karmaFor = { advent = 1 },  -- karma gained for opening an advent door
+```
+
+* `doors` takes one gift for each day from 1 to 24.
+* With `catchUp`, a missed door can still be opened until December 31. Without it, a door can only
+  be opened on its own day.
+* `karmaFor.advent` is added on top of the door's prize. Set it to `0` to turn it off.
+
+### City goal
+
+```lua title="configs/server.lua"
+goal = {
+    target = 5000,
+    weights = { collect = 1, tree = 1 },
+},
+```
+
+* `target` is the starting target for each season. Admins can change it for the current season on
+  the admin page.
+* `weights` is how much one pickup (`collect`) and one tree search (`tree`) add.
+
+### The Great Snowball Fight
+
+```lua title="configs/server.lua"
+event = {
+    minutes = 15,
+    radius = 60.0,              -- metres around the spot
+    item = 'WEAPON_SNOWBALL',
+    snowballs = 10,             -- everyone inside is topped up to this many
+    refill = 15,                -- seconds between top-ups
+},
+```
+
+`refill` is at least 5 seconds.
+
+### Decorations
+
+```lua title="configs/server.lua"
+world = { decor = true },   -- first-run value; admins toggle decorations on the admin page
+```
+
+---
+
+## locations.lua
+
+```lua title="configs/locations.lua"
+fights = {
+    { name = 'Legion Square', coords = vec3(195.17, -933.77, 30.69) },
+},
+
+spawns = {
+    vec3(190.48, -924.54, 29.99), -- Legion Square, Elgin Ave
+    vec3(216.63, -942.79, 29.99), -- Legion Square, Strawberry Ave
+    -- ... 100 spots across the city in all
+},
+```
+
+The starting snowball fight spots and the pool of hunt spawns. Each spawn was checked in game: it is
+outdoors, on ground people walk, off roads and out of water. Read on the first start only.
+
+---
+
+## Locales
+
+Every string players and admins see is in `locales/en.json`. When you add something to a config,
+give it a label there:
+
+| Added to | Label |
+| --- | --- |
+| `rewards` | `reward.<id>` |
+| `treeModels` or `decorationModels` | `prop.<model>` |
+| `items` | `collectible.<name>` |
+| `karma.tiers` | `tier.<name>` |

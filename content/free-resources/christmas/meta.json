@@ -2,6 +2,10 @@
   "pagesIndex": "index",
   "pages": [
     "features",
-    "dependencies"
+    "dependencies",
+    "installation-and-usage",
+    "admin-page",
+    "configuration",
+    "exports"
   ]
 }

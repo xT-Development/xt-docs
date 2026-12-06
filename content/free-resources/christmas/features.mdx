@@ -1,12 +1,80 @@
 ---
 title: "Features"
+description: "What xt-xmas does, from the daily hunt to the snowball leaderboard."
 ---
 
-* Built in "holiday karma" system to determine if players are "naughty or nice"
-* Exports to add/remove holiday karma from players. You can implement this into various jobs on your server
-  * Ex: Garbage collection increases karma
-  * Ex: Committing crime reduces karma
-* Spawn Santa Claus where players can speak to him to check if they are on the naughty or nice list
-* Spawn Christmas Trees around the server where players can check each of them once per script restart for presents
-* Set present loot pools based on naughty or nice status
-* Built in admin menu allowing admins to modify holiday karma for players in realtime
+Numbers on this page are the defaults. Each one is a setting in
+[Configuration](/free-resources/christmas/configuration).
+
+## Holiday karma
+
+* **A score from 0 to 100** that every character starts at 50. It decides their tier:
+  **Krampus list**, **Naughty**, **Nice** or **Santa's favourite**.
+* **The tier changes what they get.** It picks the tree gift table, and some Workshop rewards
+  unlock only at Nice or above.
+* **Karma moves in game** through advent doors, Workshop rewards and admins. Other resources can move
+  it too, so a garbage run can raise it and a robbery can lower it. See
+  [Exports](/free-resources/christmas/exports).
+* Players get a notice when karma is added or taken away.
+
+## The daily hunt
+
+* **20 pickups a day** are drawn from a pool of spots around the city: candy canes, gingerbread and
+  ornaments, with ornaments the rarest.
+* **Every player gets their own hunt.** Picking one up does not take it from anyone else, and each
+  player can collect each pickup once a day.
+* **A new hunt every morning** at the reset hour, 06:00 server time.
+* Collectibles are balances saved per character, not inventory items, so they cannot be dropped,
+  traded or stolen.
+
+## Christmas trees
+
+* **Search each tree once a day.** The search takes 5 to 10 seconds.
+* **The gift depends on the tier.** Nice players find cash, snowballs and the odd gold chain. Naughty
+  players find food or water and a lump of coal. Players on Krampus's list find only coal.
+* Coal is not wasted: Santa takes it back in exchange for karma.
+
+## Santa's Workshop
+
+Santa sits in his chair in Legion Square, marked on the map. Players talk to him to open the
+Workshop, which has three tabs.
+
+* **Overview:** their karma and tier, a word from Santa, today's hunt progress and balances,
+  today's advent door, the city goal and the snowball leaderboard.
+* **Rewards:** trade collectibles for snowballs, the candy cane, cash, karma or the snowball
+  launcher. Each reward has a limit per season, and some unlock only at a karma tier.
+* **Advent:** 24 doors, one a day from December 1. Players can still open a missed door until the
+  end of December. Each door also gives a point of karma.
+
+## The city goal and the Great Snowball Fight
+
+* **One goal for the whole server.** Every pickup and every tree search adds to it.
+* **Reaching it starts the Great Snowball Fight**, announced to everyone. A zone appears on the map
+  for 15 minutes. Everyone inside is topped up to 10 snowballs every 15 seconds.
+* Admins can change the goal, choose where the fight is held, and start or stop a fight at any
+  time.
+
+## Snowball leaderboard
+
+* **Every snowball hit on another player counts**, all season long, during a fight or not. The
+  snowball launcher counts too.
+* **Snowballs barely hurt.** xt-xmas streams the snowball with its hit damage cut from 25 to 0.1,
+  the same as the snowball launcher in the base game. A player would have to take 1,000 snowballs
+  to go down.
+* The Workshop shows the top three throwers, plus the player's own count and rank.
+
+## Admin page
+
+* **`/xmasadmin`** opens one page with three tabs: **Players**, **Goal & event** and **Locations**.
+* **Place everything in the world.** Hunt spawns, trees, decorations and snowball fight spots are
+  added and moved where you stand, and appear for every player at once.
+* **Decorations** (Christmas trees, snowmen and presents) can be switched on and off for the whole
+  server.
+
+See [Admin page](/free-resources/christmas/admin-page).
+
+## Seasons
+
+* **Each Christmas starts fresh.** Karma, collectibles, rewards bought, snowball hits and the city
+  goal reset every year, so nothing needs wiping by hand. The cutoff is July 1, well away from the
+  holidays.
