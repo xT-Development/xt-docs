@@ -1,3 +1,4 @@
+// Site footer: canonical xT links and the copyright line, shown under every docs page.
 const LINKS = [
   ['Store', 'https://store.xthrasherrr.dev'],
   ['GitHub', 'https://github.com/xT-Development'],
@@ -19,7 +20,7 @@ export function SiteFooter() {
           </span>
         ))}
       </div>
-      <p className="mt-1.5">MIT {new Date().getFullYear()} © xT Development.</p>
+      <p className="mt-1.5">© {new Date().getFullYear()} xT Development. Docs under the MIT license.</p>
     </div>
   )
 }

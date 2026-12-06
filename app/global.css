@@ -1,30 +1,87 @@
 @import 'tailwindcss';
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
+/* The xT brand pack (copied from the brand kit's pack/web/, never edited here): fonts,
+   tokens and a small base. Layered as base so Fumadocs' utilities still win over its
+   plain `a` and `html` rules. */
+@import '../public/brand.css' layer(base);
 
-/* Brand accent #00ffcc. The @theme block is the light/default layer; Tailwind v4
-   cannot scope @theme to a selector, so the dark values go in a plain .dark block.
-   Light mode drops the lightness to 30% so active nav items stay legible on white -
-   this mirrors the old Nextra `lightness: { dark: 50, light: 30 }` setting. */
+/* Fumadocs colours its own links (prose, nav, sidebar, breadcrumbs); the pack's global
+   cyan `a` would otherwise leak into headings and the nav title. */
+@layer base {
+  a,
+  a:hover {
+    color: inherit;
+  }
+}
+
+/* Square, print-cut edges everywhere. Fumadocs uses rounded-full only on the sidebar
+   toggle and the scrollbar thumb, neither round by nature. */
+.rounded-full {
+  border-radius: 0;
+}
+
+/* Step counters (components/steps.tsx) are numbers: square, in mono. */
+.fd-steps h3::before {
+  border-radius: 0;
+  font-family: var(--font-mono);
+}
 @theme {
-  --color-fd-primary: hsl(168, 100%, 30%);
-  --color-fd-primary-foreground: hsl(0, 0%, 100%);
-  --color-fd-ring: hsl(168, 100%, 30%);
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+  --font-sans: var(--font-ui);
 }
 
-.dark {
-  --color-fd-primary: hsl(168, 100%, 50%);
-  /* must stay dark - button labels sit on top of #00ffcc */
-  --color-fd-primary-foreground: hsl(168, 100%, 8%);
-  --color-fd-ring: hsl(168, 100%, 50%);
+/* The brand is dark only (the root layout forces the dark theme), so every Fumadocs
+   token maps straight onto a brand token. #nd-sidebar is listed because Fumadocs
+   re-tints the sidebar with an id selector. */
+:root,
+.dark,
+.dark #nd-sidebar {
+  --color-fd-background: var(--color-bg);
+  --color-fd-foreground: var(--color-text);
+  --color-fd-muted: var(--color-surface);
+  --color-fd-muted-foreground: var(--color-text-muted);
+  --color-fd-popover: var(--color-surface);
+  --color-fd-popover-foreground: var(--color-text);
+  --color-fd-card: var(--color-surface);
+  --color-fd-card-foreground: var(--color-text);
+  --color-fd-border: var(--color-border);
+  --color-fd-primary: var(--color-accent);
+  --color-fd-primary-foreground: var(--color-on-accent);
+  --color-fd-secondary: var(--color-raised);
+  --color-fd-secondary-foreground: var(--color-text);
+  --color-fd-accent: var(--color-hover);
+  --color-fd-accent-foreground: var(--color-text);
+  --color-fd-ring: var(--color-accent);
+  /* One accent: info, tips and success print in cyan; red and amber are state only. */
+  --color-fd-info: var(--color-accent);
+  --color-fd-success: var(--color-accent);
+  --color-fd-idea: var(--color-accent);
+  --color-fd-warning: var(--color-warning);
+  --color-fd-error: var(--color-danger);
 }
 
-/* Fumadocs tints only the underline of in-prose links by default. Nextra coloured
-   the link text itself, so carry that over. */
+/* Callouts carry their state in the icon; drop Fumadocs' coloured side stripe. */
+[style*='--callout-color'] {
+  padding-inline-start: 0.75rem;
+}
+[style*='--callout-color'] > [role='none'] {
+  display: none;
+}
+
+/* Fumadocs tints only the underline of in-prose links by default; colour the text too. */
 .prose {
   --tw-prose-links: var(--color-fd-primary);
 }
 
 html {
   scrollbar-gutter: stable;
+  scrollbar-color: var(--color-border) var(--color-bg);
 }

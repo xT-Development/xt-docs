@@ -1,16 +1,18 @@
+// Shared Fumadocs layout options: the branded nav title, top links and GitHub link.
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared'
 import Image from 'next/image'
 import { DiscordIcon } from '../components/icons'
-import logo from '../public/logo.png'
+import mark from '../public/brand/mark-primary.svg'
 
 export function baseOptions(): BaseLayoutProps {
   return {
     githubUrl: 'https://github.com/xT-Development',
+    themeSwitch: { enabled: false },
     nav: {
       url: '/',
       title: (
         <>
-          <Image src={logo} alt="" height={28} priority />
+          <Image src={mark} alt="" height={28} priority />
           <b>xT Development</b>
         </>
       )
