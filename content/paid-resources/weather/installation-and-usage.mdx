@@ -4,8 +4,8 @@ title: "Installation and usage"
 
 <Callout type="warning">
 xt-weather owns the sky. Remove any other weather sync resource (Renewed-Weathersync,
-qb-weathersync, vSync) before starting it - both write the same state bags, and whichever
-writes last wins.
+qb-weathersync, vSync) before starting it. Both write the same state bags, and whichever writes
+last wins.
 </Callout>
 
 ## Installation
@@ -17,6 +17,8 @@ writes last wins.
 Put `xt-weather` in your resources folder.
 
 ### Ensure it after ox_lib
+
+xt-weather needs ox_lib 3.39.0 or newer.
 
 ```bash title="server.cfg"
 ensure ox_lib
@@ -45,8 +47,8 @@ other resources. Set it to the zone most of your players stand in.
 | --- | --- |
 | `/weather` | Opens the panel |
 | `/time <hour> [minute]` | Sets the time |
-| `/morning` `/noon` `/afternoon` `/midnight` | Time presets |
-| `/timescale <seconds>` | Real seconds per in-game minute. `0` returns to day/night scaling |
+| `/morning` `/noon` `/evening` `/midnight` | Sets the time to 06:00, 12:00, 18:00 or 00:00. `/afternoon` still works for 18:00 |
+| `/timescale <seconds>` | Real seconds per in-game minute, from 1 to 120. `0` returns to the day and night speeds |
 | `/freezetime [true\|false]` | Stops the clock. No argument toggles |
 | `/blackout [true\|false]` | Cuts the city power. No argument toggles |
 
@@ -57,12 +59,12 @@ already owns these names, set `registerTimeCommands = false` in `configs/server.
 
 | File | What it holds |
 | --- | --- |
-| `configs/shared.lua` | Debug logging, the primary zone, the weather crossfade time |
+| `configs/shared.lua` | The primary zone and how fast the sky changes |
 | `configs/server.lua` | Command names, permissions, the compatibility layer switch |
-| `configs/zones.lua` | The weather zones: label, starting weather, snow, forecast length |
+| `configs/zones.lua` | The weather zones: label, starting weather, snow, entry length |
 | `configs/zone_lookup.lua` | Maps GTA's own zone names (`AIRP`, `VINE`, …) onto those zones |
-| `configs/weather.lua` | Valid weather types, and the weighted table that drives the forecast |
-| `configs/time.lua` | Start time, day/night scale, what counts as night |
+| `configs/weather.lua` | Forecast length, the weighted table that drives it, snow chance, the snow grip factor |
+| `configs/time.lua` | Start time, day and night speed, what counts as night |
 
 <Callout type="info">
 Every config file and locale is outside the escrow. You can read and edit all of them.
@@ -70,30 +72,33 @@ Every config file and locale is outside the escrow. You can read and edit all of
 
 ## Zones
 
-A zone is a slice of the map with its own weather and its own forecast. Each one is indexed by a
-unique id.
+A zone is a slice of the map with its own weather and its own forecast, keyed by a unique id.
 
 ```lua title="configs/zones.lua"
-ZonesConfig = {
+return {
     northern_mountains = {
-        label = 'Northern Mountains',       -- shown in the weather panel
-        startingWeather = 'OVERCAST',       -- weather the zone opens on when the resource starts
-        canSnow = true,                     -- may this zone's forecast roll into the snow chain
-        snowChance = 30,                    -- chance (0-100) it does so on a wet roll
-        maxForecastEntries = 10,            -- how far ahead the forecast is built and shown
-        timeBetweenWeatherChanges = {       -- real minutes each forecast entry lasts
-            min = 15,
-            max = 60
-        }
+        label = 'Northern Mountains',
+        startingWeather = 'OVERCAST',
+        canSnow = true,
+        snowChance = 30,
+        weatherLength = { min = 20, max = 40 },
     },
 }
 ```
+
+| Key | What it does |
+| --- | --- |
+| `label` | The name shown in the panel |
+| `startingWeather` | The weather the zone opens on when the resource starts |
+| `canSnow` | Lets the zone's forecast roll into snow. Optional |
+| `snowChance` | Chance (0-100) that a wet roll turns to snow. Optional; `defaultSnowChance` is used without it |
+| `weatherLength` | Real minutes each forecast entry lasts, as `{ min, max }`. Optional; the global `weatherLength` is used without it |
 
 `configs/zone_lookup.lua` maps GTA's own zone names onto these ids. The full list of GTA zone
 names is in the [FiveM docs](https://docs.fivem.net/docs/game-references/zones/).
 
 ```lua title="configs/zone_lookup.lua"
-ZoneLookup = {
+return {
     AIRP = 'south_ls',
     ELYSIAN = 'south_ls',
     DAVIS = 'south_ls',
@@ -101,20 +106,33 @@ ZoneLookup = {
 ```
 
 <Callout type="info">
-A GTA zone that is not listed belongs to no weather zone: a player standing in it keeps the
-weather of the last zone they were in, and the name is logged once so you can add it. Nothing
-breaks, but that patch of the map is not really being driven - so keep the list complete when you
-add or redraw zones.
+A GTA zone that is not listed belongs to no weather zone. A player standing in it keeps the weather
+of the last zone they were in. Nothing breaks, but no zone drives that patch of the map, so keep the
+list complete when you add or redraw zones. With [debug logging](#debug-logging) on, each missing
+name is logged once.
 </Callout>
 
 ## Forecasts
 
-Nothing in the forecast is a fixed sequence. A zone's next weather is rolled from the weather it
-is wearing now, weighted - so weather develops instead of teleporting. Edit a row and the whole
-forecast reshapes around it.
+Every zone's forecast holds `forecastEntries` entries. Each entry lasts a random number of real
+minutes between `weatherLength.min` and `weatherLength.max`, and a zone can set its own
+`weatherLength`.
 
 ```lua title="configs/weather.lua"
--- "When a zone is CLEAR, its next weather is EXTRASUNNY 35 times out of 100, CLOUDS 30, ..."
+forecastEntries = 10,
+
+weatherLength = {
+    min = 15,
+    max = 60,
+},
+```
+
+Nothing in the forecast is a fixed sequence. A zone's next weather is rolled from the weather it
+has now, by weight, so weather develops instead of teleporting. Change a row and the whole forecast
+reshapes around it.
+
+```lua title="configs/weather.lua"
+-- When a zone is CLEAR, its next weather is EXTRASUNNY 35 times out of 100, CLOUDS 30, and so on.
 -- Weights are relative, not percentages. They do not have to add up to 100.
 transitions = {
     CLEAR    = { EXTRASUNNY = 35, CLOUDS = 30, CLEARING = 15, CLEAR = 20 },
@@ -124,19 +142,19 @@ transitions = {
 },
 ```
 
-A weather that maps to itself (`CLEAR = 20` inside `CLEAR`) is how a spell of good weather holds
-instead of churning every hour.
+A weather that lists itself (`CLEAR = 20` inside `CLEAR`) is how a spell of good weather holds
+instead of changing every entry.
 
 <Callout type="info">
-`validWeathers` is what can be **set**. `transitions` is what can be **rolled**. `HALLOWEEN` is
-valid but absent from the transitions, so an event resource can force it and nothing else will
-ever put it in the sky by accident.
+Every GTA weather type can be **set**, from the panel or with the `setWeather` export
+(`getValidWeathers` lists them). `transitions` is what can be **rolled**. `HALLOWEEN` has no row,
+so an event resource can force it and nothing else will put it in the sky by accident.
 </Callout>
 
 ## Snow
 
-Snow is entered, not rolled into. A zone with `canSnow` that rolls its way to `OVERCAST` or
-`RAIN` gets `snowChance` to drop into `SNOWLIGHT` instead - from there the cold chain takes over,
+Snow comes in through the forecast. A zone with `canSnow` that rolls its way to `OVERCAST` or
+`RAIN` gets `snowChance` to drop into `SNOWLIGHT` instead. From there the snow chain takes over,
 and `CLEARING` is the way back out.
 
 ```lua title="configs/weather.lua"
@@ -146,62 +164,119 @@ snowTransitions = {
     BLIZZARD  = { SNOW = 60, SNOWLIGHT = 40 },
 },
 
--- The wet weathers a canSnow zone can turn into snow instead.
+-- The wet weathers a canSnow zone can turn to snow from instead.
 snowEntryWeathers = {
     OVERCAST = true,
     RAIN = true,
 },
 
--- Rolled when a canSnow zone lands on a snowEntryWeather. Per-zone override: `snowChance`.
+-- Chance (0-100) that it does. A zone can set its own `snowChance`.
 defaultSnowChance = 10,
 ```
 
-A snow weather lays snow on the ground, not just in the sky - snow pass, footstep tracks, vehicle
-trails, ice footstep audio, choppier water, and the frozen Alamo IPL if you stream it.
+A snow weather lays snow on the ground, with footstep tracks, vehicle trails, ice footstep audio,
+rougher water, and the frozen Alamo IPL if you stream it.
 
 `canSnow` is geographic by default: the mountains and Paleto get snow, Los Santos and its beaches
-do not. Set every zone to `canSnow = true` if you want a chance of snow across the whole map, or
-force it for an event with the panel or the `setWeather` export.
+do not. Set `canSnow = true` on every zone for a chance of snow across the whole map, or force it
+for an event with the panel or the `setWeather` export.
+
+### Snow grip
+
+Snow costs vehicles traction. `snowGripFactor` sets how much: `0.0` leaves handling as it is while
+it snows, `0.2` is the game's own, and `1.0` slides the most.
+
+```lua title="configs/weather.lua"
+snowGripFactor = 0.2,
+```
+
+The slider on the panel's World tab changes it live for every player. A value set on the panel lasts
+until the resource restarts; the config value is used again after that.
 
 ## Time
 
-The clock scales separately for day and night.
+The clock runs at one speed by day and another by night.
 
 ```lua title="configs/time.lua"
-TimeConfig = {
-    -- Real seconds per in-game minute. 4 gives a 96-minute day.
-    -- Lower is faster, higher is slower.
+return {
+    -- Real seconds per in-game minute. Lower is faster. 4 gives a 96-minute day.
     timeScale = 4,
-    nightTimeScale = 10,   -- night runs at its own speed; 10 makes for long nights
 
-    startTime = { hour = 12, minute = 0 },
+    -- The same, at night. Higher than timeScale means longer nights.
+    nightTimeScale = 10,
+
+    startTime = {
+        hour = 12,
+        minute = 0,
+    },
+
     freezeOnStart = false,
 
-    -- Wraps past midnight: 22 to 6 means 22:00-05:59 is night, and 06:00 is morning.
-    nightTime = { startNight = 22, endNight = 6 }
+    -- What counts as night. Wraps past midnight: 22-6 means 22:00-05:59 is night.
+    nightTime = {
+        startNight = 22,
+        endNight = 6,
+    },
 }
 ```
 
-## Weathersync Compatibility
+## Sky transitions
+
+How long the sky takes to move from one weather to the next.
+
+```lua title="configs/shared.lua"
+-- Seconds the sky takes to change in a zone. Above 15 the game's transition can break.
+weatherTransitionTime = 15.0,
+
+-- Seconds the sky takes to change when a player drives into another zone.
+zoneTransitionTime = 8.0,
+```
+
+## Weathersync compatibility
 
 Third-party resources do not know xt-weather has zones. They know the shape every weathersync
 since vSync has had: a zoneless `getWeatherState()`, a `getTime()`, a blackout toggle, and
 `GlobalState.weather` to read.
 
-xt-weather publishes that shape alongside its own zone-native API, so a resource written against
-Renewed-Weathersync or qb-weathersync works unchanged. A zoneless *get* has no player to resolve a
-zone from, so it is answered with `primaryZone`.
+xt-weather publishes that shape next to its own zone API, so a resource written against
+Renewed-Weathersync or qb-weathersync works unchanged. A zoneless *get* has no player to find a
+zone from, so `primaryZone` answers it.
 
 ```lua title="configs/shared.lua"
--- The zone that answers the zoneless weathersync exports.
--- Must be a key in configs/zones.lua. Pick the one most of your players are standing in.
+-- The zone answering the zoneless weathersync exports. Must be a key in configs/zones.lua.
 primaryZone = 'central_ls',
 ```
 
 ```lua title="configs/server.lua"
--- Turn this off ONLY if you actually run another weathersync alongside xt-weather.
+-- Answer the standard weathersync exports from primaryZone. Off if another weathersync runs.
 registerCompatExports = true,
 ```
 
 See [Exports and events](/paid-resources/weather/exports-and-events) for everything the layer
 publishes.
+
+## Debug logging
+
+xt-weather logs through ox_lib. To see its debug messages (zone changes, forecast shifts, GTA zones
+missing from the lookup, refused panel calls), add this to your `server.cfg`:
+
+```bash title="server.cfg"
+setr ox:printlevel:xt-weather debug
+```
+
+## Upgrading from 1.0.6
+
+Drop the new folder in and restart. Your 1.0.6 configs keep working, and the console names each key
+that changed. To clear those warnings, update your configs as below, or start from the new ones and
+copy your values across.
+
+| 1.0.6 | 1.0.7 |
+| --- | --- |
+| `timeBetweenWeatherChanges` on each zone | `weatherLength` on the zone, or once in `configs/weather.lua` for every zone |
+| `maxForecastEntries` on each zone | `forecastEntries` in `configs/weather.lua`, one value for every zone |
+| `debug` in `configs/shared.lua` | `setr ox:printlevel:xt-weather debug` in `server.cfg` (see [Debug logging](#debug-logging)) |
+| `validWeathers`, `snowWeathers` and `fallbackWeather` in `configs/weather.lua` | Built in, and no longer read from the config |
+| `/afternoon` | `/evening`. `/afternoon` still works |
+
+xt-weather now needs ox_lib 3.39.0 or newer. With an older ox_lib, the console shows the version it
+needs and xt-weather does not run.

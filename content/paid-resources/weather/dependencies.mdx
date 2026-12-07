@@ -4,17 +4,17 @@ title: "Dependencies"
 
 | Dependency | Required |
 | --- | --- |
-| [ox_lib](https://github.com/overextended/ox_lib/releases) | Required |
+| [ox_lib](https://github.com/overextended/ox_lib/releases) 3.39.0 or newer | Required |
 
-xt-weather is standalone. It does not need a framework, a database, or an inventory - admin
-access is handled with ACE permissions (`group.admin` by default), so it runs on QBX, ESX, Ox and
-ND, or with no framework at all.
+xt-weather is standalone. It needs no framework, database or inventory. Admin access uses ACE
+permissions (`group.admin` by default), so it runs on QBX, ESX, Ox and ND, or with no framework at
+all.
 
 ## Optional
 
 | Resource | What it adds |
 | --- | --- |
-| `nve_iced_alamo` | Freezes the Alamo Sea while snow is on the ground. The IPL is loaded automatically if the resource is on your server, and skipped silently if it is not. |
+| `nve_iced_alamo` | Freezes the Alamo Sea while snow is on the ground. The IPL loads automatically when the resource is on your server and is skipped when it is not. |
 
 ## Conflicts
 

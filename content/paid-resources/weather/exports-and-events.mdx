@@ -4,7 +4,7 @@ title: "Exports and events"
 
 ## Server Exports
 
-The zone-native API. `zoneId` is optional on the getters and setters - leaving it out means "the
+The zone-native API. `zoneId` is optional on the getters and setters. Leaving it out means "the
 weather", which on a map cut into zones means the primary zone when reading and every zone when
 writing.
 
@@ -48,8 +48,8 @@ local weathers = exports['xt-weather']:getValidWeathers()
 
 ### Per-Player
 
-Where a specific player is, and what the sky is doing there - the exact answer the zoneless
-getters can only guess at.
+Where a specific player is, and what the sky is doing there. The zoneless getters can only guess
+at this.
 
 <Callout type="warning">
 The server has no zone of its own, so these ask the player's client. **They yield, and must be
@@ -112,6 +112,7 @@ Everything the resource publishes. Weather is per zone; time is not.
 | `GlobalState.timeFrozen` | `boolean` | Is the clock stopped |
 | `GlobalState.isNight` | `boolean` | Is it currently night (see `nightTime` in the config) |
 | `GlobalState.blackout` | `boolean` | Is the city's power cut |
+| `GlobalState.snowGripFactor` | `number` | Traction vehicles lose in snow, `0.0` (none) to `1.0` (the most) |
 
 ```lua
 local paletoWeather = GlobalState['weather_paleto']
@@ -124,8 +125,8 @@ end
 
 ### Taking the Sky
 
-Another resource can claim the sky by setting the `syncWeather` player state bag to `false` - a
-round-based minigame, a cutscene, an event that wants a fixed horizon. While sync is off,
+Another resource (a round-based minigame, a cutscene, an event that wants a fixed horizon) can
+claim the sky by setting the `syncWeather` player state bag to `false`. While sync is off,
 xt-weather applies nothing, so it will not undo what you just set.
 
 This is the Renewed-Weathersync contract, so resources that already speak it work unchanged.
@@ -163,8 +164,8 @@ weathersync since vSync has had, so third-party resources work without modificat
 reads are answered with `primaryZone` from `configs/shared.lua`.
 
 <Callout type="info">
-`setWeather` and `getWeather` are deliberately absent from this list - those are xt-weather's own
-exports above, and a zone-aware `setWeather` is a superset of the zoneless one. Calling
+`setWeather` and `getWeather` are left out of this list on purpose. They are xt-weather's own
+exports above, and a zone-aware `setWeather` does everything the zoneless one does. Calling
 `exports['xt-weather']:setWeather('RAIN')` with no zone sets every zone, which is what a zoneless
 caller means.
 </Callout>
@@ -195,7 +196,7 @@ exports['xt-weather']:nextWeatherStage()
 ```
 
 The client also exposes `getWeatherState()`, which returns the weather of the zone the player is
-standing in - the only answer that means anything on that player's machine.
+standing in. On a player's machine, that is the only answer that means anything.
 
 ### Mirrored State Bags
 

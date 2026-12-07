@@ -2,63 +2,65 @@
 title: "Features"
 ---
 
-### Zone-Based Weather
+### Zone-based weather
 
-* The map is cut into weather zones, each running its own weather independently
+* The map is cut into weather zones, and each zone runs its own weather
 * It can rain in Paleto, snow in the mountains and stay clear in Vinewood at the same time
 * A player driving north watches the sky change as they cross into the next zone
-* Ships with 11 zones out of the box - add, remove, or redraw them in the config
-* GTA's own zone names (`AIRP`, `VINE`, …) are mapped onto your zones in a lookup table
+* Ships with 11 zones; add, remove or redraw them in the config
+* GTA's own zone names (`AIRP`, `VINE`, …) map onto your zones through a lookup table
 
-### Rolling Forecast
+### Rolling forecast
 
 * Each zone builds a weighted forecast instead of picking a random sky every hour
 * The next weather is rolled from the current one, so weather develops rather than teleports
-* Forecast length, and how long each entry lasts, is configured per zone
-* Edit any weighting to reshape the whole forecast - nothing is a hardcoded sequence
-* Zones can be **locked**, holding a forced weather so the forecast cannot roll it away
+* One setting decides how many entries every forecast holds, and each zone can set how long its entries last
+* Change any weight to reshape the forecast; nothing is a fixed sequence
+* **Lock** a zone to hold a forced weather so its forecast cannot roll it away
 
-### Snow That Lays
+### Snow that lays
 
-* Snow is a ground state, not just a sky: snow pass, footstep tracks and vehicle trails
-* Ice and snow footstep audio banks, plus rougher water during a storm
-* Loads the frozen Alamo Sea IPL automatically if your server streams it
-* Snow is entered through the forecast, not rolled at random - a cold zone drifts into it
-* `canSnow` is per zone, so snow can stay geographic (mountains, Paleto) or cover the map
+* A snow weather lays snow on the ground, with footstep tracks and vehicle trails
+* Ice and snow footstep audio, and rougher water while it snows
+* Loads the frozen Alamo Sea IPL if your server streams it
+* A snow grip slider sets how much traction vehicles lose in snow, from none to the most slip
+* Snow comes in through the forecast, so a cold zone drifts into it instead of rolling it at random
+* `canSnow` is set per zone, so snow can stay in the mountains and Paleto or cover the map
 
-### World Time
+### World time
 
-* Configurable clock speed, in real seconds per in-game minute
-* Separate day and night scaling, so nights can run longer or shorter than days
-* Freeze the clock, pin the speed by hand, or hand it back to automatic scaling
-* Blackout toggle that cuts the city's power without killing every headlight
+* Set the clock speed in real seconds per in-game minute
+* Separate day and night speeds, so nights can run longer or shorter than days
+* Freeze the clock, pin its speed by hand, or hand it back to the day and night speeds
+* A blackout toggle cuts the city's power and leaves vehicle headlights on
 * Publishes an `isNight` flag other resources can read
 
-### Admin Panel
+### Admin panel
 
-* NUI panel showing live weather and the current forecast for every zone
-* Force a weather, skip to the next entry, regenerate a forecast, or lock a zone
-* Editable forecast timeline - rewrite any upcoming entry's weather and length
-* World controls for time, time scale, freeze and blackout in the same panel
-* Only admins with the panel permission can open it
+* Every zone's live weather, time left and forecast, with the zone you are standing in marked
+* Force a weather, skip to the next entry, roll a new forecast, or lock a zone
+* Edit the forecast: change any upcoming entry's weather and length
+* World controls for time, time scale, freeze, blackout and snow grip, and one weather for every zone at once
+* Dock the panel to the side of the screen to watch the sky change while you use it
+* Opens for the group set in `configs/server.lua` (`group.admin` by default)
 
 ### Developer API
 
-* Exports for reading and driving weather per zone, per player, or map-wide
-* State bags for every zone's weather, the clock, night, freeze and blackout
-* Server events fired on weather and time changes
+* Exports to read and drive the weather per zone, per player or across the whole map
+* State bags for every zone's weather, the clock, night, freeze, blackout and snow grip
+* Server events when a zone's weather or the time changes
 * Other resources can take the sky (cutscenes, minigames, events) and hand it back
 
-### Weathersync Compatibility
+### Weathersync compatibility
 
-* Drop-in compatibility layer for resources written against a standard zoneless weathersync
-* `getWeatherState()`, `setWeather()`, `getTime()`, `setBlackout()` and friends all work unchanged
-* Publishes `GlobalState.weather`, `.currentTime`, `.blackOut` and `.freezeTime` in the expected shape
-* Zoneless calls are answered from a configurable primary zone
-* Turn the whole layer off with one switch
+* A compatibility layer for resources written against a standard zoneless weathersync
+* `getWeatherState()`, `setWeather()`, `getTime()`, `setBlackout()` and the rest work unchanged
+* Publishes `GlobalState.weather`, `.currentTime`, `.blackOut` and `.freezeTime` in the shape those resources expect
+* Zoneless calls are answered from a primary zone you choose
+* One switch turns the whole layer off
 
 ### Other
 
-* Standalone - no framework required, works on any server
-* Fully localized through ox_lib locales
+* Standalone, so it needs no framework
+* Panel text and notifications come from ox_lib locales, so a translation is one file
 * Configs and locales are outside the escrow, so everything you need to edit is open
