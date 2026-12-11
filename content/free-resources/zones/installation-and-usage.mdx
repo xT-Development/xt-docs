@@ -1,0 +1,100 @@
+---
+title: "Installation and usage"
+description: "Install xt-zones, use it in game, and upgrade from 1.x."
+---
+
+## Installation
+
+<Steps>
+
+### Download the release
+
+Download `xt-zones.zip` from the [latest GitHub release](https://github.com/xT-Development/xt-zones/releases/latest)
+and put `xt-zones` in your resources folder. Keep the folder name: other resources call its exports
+as `exports['xt-zones']`.
+
+<Callout type="warning">
+Use the release zip, not a clone of the repository. A clone has no built UI, so the banner and the
+settings panel will not show.
+</Callout>
+
+### Start it after its dependencies
+
+```bash title="server.cfg"
+ensure ox_lib
+ensure qbx_core
+
+ensure xt-zones
+```
+
+See [Dependencies](/free-resources/zones/dependencies).
+
+### Check the configs
+
+The defaults work as they are. To change the banner's starting look, add your own zones or rename
+the commands, see [Configuration](/free-resources/zones/configuration).
+
+</Steps>
+
+## Commands
+
+| Command | Who | What it does |
+| --- | --- | --- |
+| `/zone` | Everyone | Shows the banner for where you are |
+| `/zonesettings` | Everyone | Opens the settings panel. Admins also get the **Server defaults** tab |
+
+Anyone with the `admin` ace gets the **Server defaults** tab. Most servers already give that ace to
+their admin group. To use another ace, change `adminAce` in `configs/server.lua`. To rename a
+command, change `showCommand` or `settingsCommand` in `configs/client.lua`; leave one empty to turn
+that command off.
+
+## Using the settings panel
+
+1. **Open it** with `/zonesettings`. It opens on the left, so the banner stays in view.
+2. **Change anything.** The banner on screen shows each change as you make it.
+3. **Press Save.** Closing without saving keeps your old settings.
+4. **Admins:** switch to **Server defaults** to set the look for everyone. Tick **Lock for players**
+   on any setting players should not change, then press **Save**.
+
+Escape or the close button closes the panel.
+
+## Usage notes
+
+**Settings saved in game win over the config.** Once an admin saves server defaults, changing
+`configs/shared.lua` has no effect on those settings. Press **Reset to config** on the Server
+defaults tab to go back to the file.
+
+**Area names live in `data/zones.json`.** Edit a name there to rename one of the game's own areas.
+
+**Translations** live in `locales/`. Copy `en.json` to your language's code, translate it, and set
+the language with ox_lib's `ox:locale` convar.
+
+## Upgrading from 1.x
+
+<Steps>
+
+### Replace the folder
+
+Delete the old `xt-zones` and drop in the new one. **Your 1.x config will not work.** Start from the
+new configs and copy your values across:
+
+| 1.x (`configs/client.lua`) | 2.0 |
+| --- | --- |
+| `playerLoadEvent`, `playerUnloadEvent` | Removed. The framework is detected for you |
+| `defaultPosition` | `defaults.position` in `configs/shared.lua` |
+| `defaultTextColor` | `defaults.accentColor` in `configs/shared.lua` |
+| `defaultSecondTextColor` | `defaults.textColor` in `configs/shared.lua` |
+| `playZoneSound` | `defaults.sound` in `configs/shared.lua` |
+| `use12HourFormat` | `defaults.clock` in `configs/shared.lua`, `'12h'` or `'24h'` |
+| `showZoneCommand` (`/zoneinfo`) | `showCommand` (`/zone`) in `configs/client.lua` |
+| `debug` | `debug` in `configs/client.lua` |
+| `customZones` | `customZones` in `configs/client.lua`, same shape, with an optional `color` |
+
+If you renamed any areas, copy your changes from `configs/zones.json` into `data/zones.json`.
+
+### Tell your players about /zonesettings
+
+Players can now style the banner themselves, and `/zoneinfo` is now `/zone` unless you set
+`showCommand` back to `zoneinfo`.
+
+</Steps>

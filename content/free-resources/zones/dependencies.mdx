@@ -1,0 +1,38 @@
+---
+title: "Dependencies"
+description: "What xt-zones needs to run."
+---
+
+## Required
+
+| Dependency | Notes |
+| --- | --- |
+| [ox_lib](https://github.com/overextended/ox_lib/releases) | Zones, callbacks and locales |
+
+Start it, and your framework, **before** `xt-zones`:
+
+```bash title="server.cfg"
+ensure ox_lib
+ensure qbx_core
+
+ensure xt-zones
+```
+
+## Framework support
+
+**Qbox, ESX, ox_core and ND_Core are detected automatically** by the bridge bundled in `bridge/`.
+There is nothing to configure. The banner starts once the player's character has loaded.
+
+To force one, set the `xt_framework` convar to `qbx`, `esx`, `ox` or `nd`:
+
+```bash title="server.cfg"
+setr xt_framework qbx
+```
+
+**With no supported framework, xt-zones runs on its own.** The banner starts as soon as the player
+joins. Set `xt_framework` to `custom` to choose this on purpose.
+
+<Callout type="info">
+**The framework events in the config are gone.** Version 1 asked for your framework's load and
+unload events. Version 2 finds them itself.
+</Callout>

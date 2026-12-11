@@ -1,0 +1,131 @@
+---
+title: "Configuration"
+description: "Every config file in xt-zones, key by key."
+---
+
+Everything you can change lives in `configs/`. xt-zones is open source, so you can also read and
+edit every other file.
+
+<Files>
+  <Folder name="configs" defaultOpen>
+    <File name="shared.lua" />
+    <File name="client.lua" />
+    <File name="server.lua" />
+  </Folder>
+  <Folder name="data">
+    <File name="zones.json" />
+  </Folder>
+  <Folder name="locales">
+    <File name="en.json" />
+  </Folder>
+</Files>
+
+| File | What it holds | Who sees it |
+| --- | --- | --- |
+| `shared.lua` | The banner's starting look, and which settings players can't change | Server and players |
+| `client.lua` | Command names, custom zones, zone outlines for testing | Players |
+| `server.lua` | The ace that can change server defaults | Server only |
+
+A value xt-zones can't use falls back to its default, and a warning in the server console names the
+key.
+
+---
+
+## shared.lua
+
+### defaults
+
+The banner's look before anyone changes it in game. Admins can change every one of these from the
+**Server defaults** tab, and players from **My display**.
+
+```lua title="configs/shared.lua"
+defaults = {
+    preset = 'banner',            -- 'minimal', 'banner', 'sign' or 'ticker'
+    position = 'top-right',       -- 'top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center' or 'bottom-right'
+    offsetX = 0,                  -- pixels sideways from the anchor, -600 to 600
+    offsetY = 0,                  -- pixels down (positive) or up (negative), -400 to 400
+    scale = 1.0,                  -- size, 0.5 to 2.0
+    accentColor = '#4BD9B7',      -- header bar, sign block and highlights
+    textColor = '#EFE7DA',        -- the area's name and text
+    backgroundOpacity = 90,       -- percent, 0 to 100
+    duration = 6,                 -- seconds on screen, 2 to 30
+    animation = 'fade',           -- 'fade', 'slide' or 'none'
+    clock = '12h',                -- '12h' or '24h'
+    uppercase = true,             -- the area's name in capitals
+    sound = true,                 -- a sound when the banner shows
+    showStreet = true,
+    showTime = true,
+    showHeading = true,
+},
+```
+
+Colours are hex, as `#RRGGBB`.
+
+<Callout type="info">
+Once an admin saves server defaults in game, those values win over this file. Press **Reset to
+config** on the Server defaults tab to use the file again.
+</Callout>
+
+### locks
+
+```lua title="configs/shared.lua"
+locks = {},                       -- e.g. { position = true, preset = true }
+```
+
+Settings listed here are fixed for players: they see **Set by the server** and can't change them.
+Use the keys from `defaults`. Admins can also lock and unlock settings in game.
+
+---
+
+## client.lua
+
+```lua title="configs/client.lua"
+showCommand = 'zone',             -- shows the banner for where you are
+settingsCommand = 'zonesettings', -- opens the settings panel
+debug = false,                    -- draws custom zone outlines in the world
+```
+
+Leave a command empty (`''`) to turn it off.
+
+### customZones
+
+```lua title="configs/client.lua"
+customZones = {
+    vagos = {
+        name = 'Vagos Territory',  -- shown on the banner
+        color = '#E8B23A',         -- optional, replaces the accent colour for this zone
+        thickness = 20.0,          -- height of the zone
+        points = {
+            vec3(241.78, -2072.16, 20.0),
+            vec3(318.71, -2143.60, 20.0),
+            vec3(342.89, -2158.99, 20.0),
+            vec3(372.56, -2154.59, 20.0),
+            vec3(460.48, -2060.08, 20.0),
+            vec3(351.68, -1944.68, 20.0),
+        },
+    },
+},
+```
+
+Each zone needs a name and at least three points. A custom zone takes priority over the game's area
+underneath it. Turn on `debug` to see the outlines while you place them.
+
+---
+
+## server.lua
+
+```lua title="configs/server.lua"
+adminAce = 'admin',               -- ace that can change server defaults and locks
+```
+
+---
+
+## data/zones.json
+
+The names shown for the game's own areas, keyed by the game's short area code:
+
+```json title="data/zones.json"
+"LEGSQU": "Legion Square",
+```
+
+Change a name here to rename an area on the banner.

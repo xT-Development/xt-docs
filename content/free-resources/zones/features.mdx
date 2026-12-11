@@ -1,0 +1,61 @@
+---
+title: "Features"
+description: "What xt-zones shows, and what players and admins can change in game."
+---
+
+Values on this page are the defaults. Each one is a setting in
+[Configuration](/free-resources/zones/configuration), and most can also be changed in game.
+
+## The banner
+
+* **It shows when a player enters a new area**, for 6 seconds, with a short sound.
+* **Four lines of information:** the area's name, the street and crossing, the compass heading and
+  the in-game time. Players can turn off the street, heading and time.
+* **`/zone`** shows the banner again for where the player is standing.
+
+## Four styles
+
+| Style | What it looks like |
+| --- | --- |
+| **Minimal** | The area's name and a thin line of detail, with little or no background |
+| **Banner** | A card with a coloured header bar. This is the default |
+| **Sign** | A road sign, with the compass heading in a coloured block |
+| **Ticker** | A single slim strip, made for the bottom of the screen |
+
+Style and position are separate settings. Pair Ticker with a bottom anchor to keep it clear of a
+HUD's compass at the top of the screen.
+
+## The settings panel
+
+`/zonesettings` opens a side panel. As a player changes a setting, the banner on screen shows the
+change straight away.
+
+* **Style:** Minimal, Banner, Sign or Ticker.
+* **Position:** one of six anchors, then a nudge sideways and up or down, and a size from 0.5 to 2.
+* **Colours:** the accent colour, the text colour and how solid the background is.
+* **What it shows:** street, time, compass heading, and capital letters for the area's name.
+* **Behaviour:** time on screen (2 to 30 seconds), the animation (fade, slide or none), a 12 or
+  24 hour clock, and the entry sound.
+
+**Players' choices are saved on their own PC**, so they stay set between sessions. **Use server
+defaults** clears them.
+
+## Server defaults
+
+Admins see a second tab in the same panel, **Server defaults**.
+
+* **Set the look for everyone.** Players who haven't changed a setting get the server's value.
+* **Lock any setting.** A locked setting shows as **Set by the server** for players, and they can't
+  change it.
+* **Reset to config** goes back to the values in the config files, for everyone. It asks for a
+  second click first.
+
+The defaults are kept across restarts.
+
+## Custom zones
+
+* **Draw your own zones** as polygons in `configs/client.lua`, each with its own name. A custom zone
+  takes priority over the game's area underneath it.
+* **Give a zone its own colour.** Its banner uses that colour in place of the accent colour.
+* **Other resources can add and remove zones** while the server runs. See
+  [Exports](/free-resources/zones/exports).

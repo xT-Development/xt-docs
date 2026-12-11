@@ -1,0 +1,72 @@
+---
+title: "Exports"
+description: "Show the banner, read the player's zone, and add zones from another resource."
+---
+
+All exports are client side.
+
+### showZone
+
+```lua
+--- @param zone? string a custom zone id or a key from data/zones.json
+exports['xt-zones']:showZone(zone)
+```
+
+Shows the banner. With no `zone`, it shows the area the player is in.
+
+### getCurrentZone
+
+```lua
+--- @return string zone
+local zone = exports['xt-zones']:getCurrentZone()
+```
+
+The zone the player was last seen entering: a custom zone id or a key from `data/zones.json`. Fast
+enough to call often.
+
+### getZonePlayerIsIn
+
+```lua
+--- @return string zone
+local zone = exports['xt-zones']:getZonePlayerIsIn()
+```
+
+Looks up the zone the player is in right now. Returns `'Unknown Area'` when the game's area has no
+entry in `data/zones.json`.
+
+### addZone
+
+```lua
+--- @param id string up to 64 characters
+--- @param data { name: string, points: vector3[], thickness?: number, color?: string }
+--- @return boolean added
+local added = exports['xt-zones']:addZone('mechanic_yard', {
+    name = 'Hayes Autos',
+    points = { vec3(470.0, -1310.0, 29.0), vec3(500.0, -1310.0, 29.0), vec3(500.0, -1280.0, 29.0) },
+    thickness = 10.0,
+    color = '#E8B23A',
+})
+```
+
+Adds a custom zone, with the same fields as `customZones` in `configs/client.lua`. Using an `id`
+that already exists replaces that zone. Returns `false` when the name is missing or there are fewer
+than three points.
+
+Zones your resource adds are removed when it stops. If one replaced a zone from the config, the
+config's zone comes back.
+
+### removeZone
+
+```lua
+--- @param id string
+--- @return boolean removed
+local removed = exports['xt-zones']:removeZone('mechanic_yard')
+```
+
+### openSettings
+
+```lua
+exports['xt-zones']:openSettings()
+```
+
+Opens the settings panel, the same as `/zonesettings`. Use it to add the panel to your own menu.
